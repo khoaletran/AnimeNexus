@@ -10,6 +10,7 @@ export interface ProgressBarProps {
   readonly label?: string;
   readonly showPercent?: boolean;
   readonly tone?: ProgressTone;
+  readonly disabled?: boolean;
   readonly loading?: boolean;
   readonly error?: boolean;
   readonly height?: number;
@@ -34,9 +35,11 @@ export function ProgressBar(props: ProgressBarProps): React.ReactElement {
     fillColor = theme.colors.info;
   }
 
+  const isDisabled = props.disabled ?? false;
+
   if (props.error) {
     fillColor = theme.colors.danger;
-  } else if (props.loading) {
+  } else if (props.loading || isDisabled) {
     fillColor = theme.colors.textMuted;
   }
 
@@ -82,17 +85,20 @@ export function ProgressBar(props: ProgressBarProps): React.ReactElement {
         Position={new UDim2(0, 0, 0, props.label !== undefined ? 20 : 0)}
         Size={new UDim2(1, 0, 0, barHeight)}
         BackgroundColor3={theme.colors.background}
+        BackgroundTransparency={isDisabled ? 0.45 : 0}
         BorderSizePixel={0}
       >
         <uicorner CornerRadius={new UDim(0, theme.corner.sm)} />
         <uistroke
           Color={props.error ? theme.colors.danger : theme.colors.border}
           Thickness={props.error ? 1.5 : 1}
+          Transparency={isDisabled ? 0.5 : 0}
         />
         <frame
           key="Fill"
           Size={UDim2.fromScale(props.loading ? 0.35 : ratio, 1)}
           BackgroundColor3={fillColor}
+          BackgroundTransparency={isDisabled ? 0.45 : 0}
           BorderSizePixel={0}
         >
           <uicorner CornerRadius={new UDim(0, theme.corner.sm)} />

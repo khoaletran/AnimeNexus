@@ -16,9 +16,12 @@ export function Modal(props: ModalProps): React.ReactElement {
   const canDismiss = (props.dismissible ?? true) && !(props.loading ?? false);
   const showClose = props.dismissible !== false;
   const panelSize = props.size ?? UDim2.fromOffset(520, 360);
+  const hasError = props.errorText !== undefined && props.errorText !== "";
+  const bodyOffset = theme.minTouchSize + theme.spacing.sm + (hasError ? 36 + theme.spacing.sm : 0);
 
   return (
     <frame
+      Active={true}
       AnchorPoint={new Vector2(0.5, 0.5)}
       Position={UDim2.fromScale(0.5, 0.5)}
       Size={panelSize}
@@ -82,7 +85,7 @@ export function Modal(props: ModalProps): React.ReactElement {
           </textbutton>
         ) : undefined}
       </frame>
-      {props.errorText !== undefined && props.errorText !== "" ? (
+      {hasError ? (
         <frame
           key="ErrorBanner"
           LayoutOrder={2}
@@ -112,7 +115,7 @@ export function Modal(props: ModalProps): React.ReactElement {
       <frame
         key="Body"
         LayoutOrder={3}
-        Size={new UDim2(1, 0, 1, -(theme.minTouchSize + theme.spacing.sm))}
+        Size={new UDim2(1, 0, 1, -bodyOffset)}
         BackgroundTransparency={1}
       >
         {props.children}

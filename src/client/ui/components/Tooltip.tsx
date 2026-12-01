@@ -16,8 +16,11 @@ export function Tooltip(props: TooltipProps): React.ReactElement | undefined {
     return undefined;
   }
 
+  const hasError = props.errorText !== undefined && props.errorText !== "";
+
   return (
     <frame
+      Active={false}
       Position={props.position ?? UDim2.fromOffset(0, 0)}
       AutomaticSize={Enum.AutomaticSize.Y}
       Size={new UDim2(0, 260, 0, 0)}
@@ -26,10 +29,7 @@ export function Tooltip(props: TooltipProps): React.ReactElement | undefined {
       ZIndex={200}
     >
       <uicorner CornerRadius={new UDim(0, theme.corner.sm)} />
-      <uistroke
-        Color={props.errorText !== undefined ? theme.colors.danger : theme.colors.border}
-        Thickness={1}
-      />
+      <uistroke Color={hasError ? theme.colors.danger : theme.colors.border} Thickness={1} />
       <uipadding
         PaddingTop={new UDim(0, theme.spacing.sm)}
         PaddingBottom={new UDim(0, theme.spacing.sm)}
@@ -69,7 +69,7 @@ export function Tooltip(props: TooltipProps): React.ReactElement | undefined {
           TextWrapped={true}
         />
       ) : undefined}
-      {props.errorText !== undefined && props.errorText !== "" ? (
+      {hasError ? (
         <textlabel
           key="Error"
           LayoutOrder={3}
