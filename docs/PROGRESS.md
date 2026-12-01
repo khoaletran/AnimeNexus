@@ -37,14 +37,6 @@
 | `S1-A1` | `feature/contracts` | Lead | Shared contracts (`docs/API_CONTRACTS.md`, `ConfigValidator`) | `TODO` | Đang chờ Lead duyệt |
 | `S1-B1 / P1-01` | `feature/repo-setup` | Engineer | Nền roblox-ts, Rojo, React Roblox và Charm | `DONE` | Build, typecheck, lint, test và đồng bộ nóng trong Studio đã qua |
 | `S1-A2` | `TODO` | Lead | Chốt shared contracts & dependency stack (D10) | `TODO` | Chưa bắt đầu |
-| `S1-B4 / P1-08, P1-09` | `feature/logger-cleanup` | Engineer | Logger theo module, cleanup tài nguyên runtime | `REVIEW` | Test Logger và fixture cleanup trên Studio Server đã qua |
-
-Để kiểm tra lại cleanup, chạy `npm run build` và `rojo build tests/cleanup.project.json -o NexusCleanupCheck.rbxl`. Mở Place vừa tạo trong Studio, bấm **Play**, rồi chạy từ Command Bar của Server.
-
-```luau
-local storage = game:GetService("ServerStorage")
-require(storage.CleanupSpec)(require(storage.Cleanup).Cleanup)
-```
 
 ---
 
