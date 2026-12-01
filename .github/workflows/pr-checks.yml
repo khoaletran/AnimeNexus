@@ -1,0 +1,32 @@
+name: PR checks
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Format check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npm run format:check -- --changed "$BASE_SHA"
+      - name: Build
+        run: npm run build
+      - name: Unit tests
+        run: npm run test:unit
