@@ -79,3 +79,8 @@ Server giữ chỗ theo cặp `(UserId, requestId)` trước khi gọi handler. 
 **Log.** Mỗi lần từ chối được đếm theo người chơi, route và mã lỗi. Ở lần thứ 3 trong cửa sổ 10 giây, server ghi một cảnh báo chứa `UserId`, route, mã và số lần. Hệ thống chỉ ghi thống kê. Các ngưỡng, TTL và dung lượng cache đều nằm trong config.
 
 Chạy `node --test src/tests/network.test.mjs` để kiểm tra lõi trong Node. Trong Studio Play, dùng `connectPingClient()` để gửi hai lần cùng ID và sequence qua `query`; cả hai phải trả cùng `serverTime`. Đổi sequence trong cửa sổ replay phải trả `REQUEST_CONFLICT`. Dùng một ID mới với `send` để kiểm tra listener nhận ACK.
+
+### MoveIntentEvent (M0 Subtask 1)
+
+- RemoteEvent `ReplicatedStorage.IntentNetwork.MoveIntentEvent` do [MoveProtocol.ts](../src/shared/networking/MoveProtocol.ts) định nghĩa.
+- Payload intent: `{ requestId: string, payload: { x: number, z: number } }`, trong đó `x` và `z` thuộc khoảng `[-1, 1]` và hữu hạn; mọi khóa thừa hoặc `NaN`/`Infinity` bị `readMoveIntent` từ chối với `INVALID_PAYLOAD`. Server áp dụng rate limit qua `moveNetworkConfig` và chuẩn hóa hướng di chuyển ở [PlayerCharacterService.ts](../src/server/services/PlayerCharacterService.ts).

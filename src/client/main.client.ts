@@ -1,9 +1,14 @@
 import { Players } from "@rbxts/services";
 import { Lifecycle } from "../shared/utils/Lifecycle";
 import { createAppRootController } from "./controllers/AppRootController";
-import { exampleController } from "./controllers/ExampleController";
+import { createMovementController } from "./controllers/MovementController";
+import { createTopDownCameraController } from "./controllers/TopDownCameraController";
 
-const lifecycle = new Lifecycle([exampleController, createAppRootController()]);
+const lifecycle = new Lifecycle([
+  createAppRootController(),
+  createTopDownCameraController(),
+  createMovementController(),
+]);
 const localPlayer = Players.LocalPlayer;
 
 function shutdown() {
