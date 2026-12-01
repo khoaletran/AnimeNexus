@@ -1,0 +1,32 @@
+{
+  "name": "nexus-foundation",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "rbxtsc",
+    "watch": "rbxtsc --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "format": "prettier --write \"src/**/*.{ts,tsx,mjs}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,mjs}\"",
+    "test": "npm run build && node --test src/tests/*.test.mjs",
+    "build:prototype": "rbxtsc -p prototype.tsconfig.json --rojo prototype.project.json",
+    "watch:prototype": "npm run build:prototype -- --watch",
+    "place": "npm run build:prototype && node tools/build-place.mjs"
+  },
+  "devDependencies": {
+    "@rbxts/compiler-types": "3.0.0-types.0",
+    "@rbxts/services": "1.6.0",
+    "@rbxts/types": "1.0.963",
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "roblox-ts": "3.0.0",
+    "typescript": "5.5.3",
+    "typescript-eslint": "8.74.0"
+  },
+  "dependencies": {
+    "@rbxts/charm": "0.11.1",
+    "@rbxts/react": "17.3.13-ts.1",
+    "@rbxts/react-roblox": "17.3.13-ts.1"
+  }
+}

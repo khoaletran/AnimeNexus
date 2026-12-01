@@ -35,6 +35,7 @@
 | `S1-C1 / P0-06` | `feature/assets` | Artist / Planner | `docs/ART_BIBLE.md` (Art Bible nguyên bản) | `TODO` | Đang chờ Lead duyệt |
 | `S1-D1` | `feature/docs-skeleton` | Executor | Khung tài liệu `docs/` và templates (giữ nguyên `docs/API_CONTRACTS.md` của `S1-A1`) | `TODO` | Đang chờ review |
 | `S1-A1` | `feature/contracts` | Lead | Shared contracts (`docs/API_CONTRACTS.md`, `ConfigValidator`) | `TODO` | Đang chờ Lead duyệt |
+| `S1-B1 / P1-01` | `feature/repo-setup` | Engineer | Nền roblox-ts, Rojo, React Roblox và Charm | `DONE` | Build, typecheck, lint, test và đồng bộ nóng trong Studio đã qua |
 | `S1-A2` | `TODO` | Lead | Chốt shared contracts & dependency stack (D10) | `TODO` | Chưa bắt đầu |
 
 ---

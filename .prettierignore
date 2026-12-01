@@ -1,0 +1,13 @@
+/.studio/
+/assets/
+/game/
+/include/
+/out/
+/tests/
+/tools/
+/src/*.luau
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+package-lock.json

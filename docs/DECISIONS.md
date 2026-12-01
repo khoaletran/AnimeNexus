@@ -9,9 +9,23 @@
 ## 1. Quyết định Đã Chốt bởi Owner (01/12/2026)
 
 ### D10 — Tech Stack UI & Build
-- **Trạng thái:** `CHỐT` (Owner approved 01/12/2026) · **Triển khai:** `TODO`
+- **Trạng thái:** `CHỐT` (Owner approved 01/12/2026) · **Triển khai:** Đã cài và xác minh nền S1-B1
 - **Nội dung:** Giao diện UI sử dụng **React Roblox + roblox-ts + Rojo + Charm**.
-- **Ghi chú thực tế repository:** Kiểm tra `package.json` hiện tại mới chỉ có `roblox-ts` (`3.0.0`) và các package `@rbxts/*` cơ bản; React Roblox và Charm chưa được cài đặt. Cần xác minh phiên bản tương thích thực tế giữa `roblox-ts`, React Roblox và Charm trước khi khóa dependency và viết UI mới.
+
+| Thành phần | Phiên bản | Lý do |
+| --- | --- | --- |
+| `@rbxts/react` | `17.3.13-ts.1` | Binding React Roblox cho roblox-ts. |
+| `@rbxts/react-roblox` | `17.3.13-ts.1` | Peer dependency yêu cầu `@rbxts/react@^17.3.13-ts.1`. Cặp cùng bản dùng runtime `@rbxts-js`, được Rojo ánh xạ vào `rbxts_include/node_modules`. |
+| `@rbxts/charm` | `0.11.1` | Gói state Luau có khai báo TypeScript, không khai báo dependency runtime hoặc peer dependency. |
+| `roblox-ts` / TypeScript | `3.0.0` / `5.5.3` | Giữ compiler của prototype và dùng đúng bản TypeScript mà compiler khóa. |
+| Rojo | `7.6.1` | Giữ bản đã khóa trong `rokit.toml` và dùng cùng bản cho CLI và plugin khi kiểm tra. |
+| ESLint / typescript-eslint / Prettier | `10.16.0` / `8.74.0` / `3.10.1` | typescript-eslint khai báo tương thích với ESLint 10 và TypeScript 5.5.3. ESLint 10 dùng được trên Node 24 đã kiểm tra. |
+
+Phiên bản npm được đối chiếu qua `npm view`, manifest đã cài và `package-lock.json`. Các hướng dẫn ánh xạ thư viện và đồng bộ Studio theo tài liệu của nhà phát hành. [React Roblox](https://github.com/littensy/rbxts-react) · [Charm](https://github.com/littensy/charm) · [Rojo trên Roblox Creator Hub](https://create.roblox.com/docs/projects/rojo)
+
+S1-B1 dùng một Place trống theo phạm vi ticket. `default.project.json` đồng bộ `src/shared`, `src/client` và `src/server` qua đầu ra roblox-ts. `src/tests` dành cho kiểm tra ngoài Place. Prototype dùng dự án Rojo và đầu ra riêng.
+
+TypeScript bật `skipLibCheck` vì `@rbxts/types@1.0.963` báo lỗi trong các tệp khai báo khi chạy `tsc` trực tiếp. `strict` tiếp tục áp dụng cho mã dự án.
 
 ### D16 — Thiết kế Nguyên bản & Quyền IP
 - **Trạng thái:** `CHỐT` (Owner approved 01/12/2026) · **Triển khai:** `TODO`
@@ -35,7 +49,7 @@
 | D07 | Hướng đã thống nhất | Chống power creep, cùng ngân sách Mythic/Secret, không spam stacking/hidden scaling | `TODO` |
 | D08 | Hướng đề xuất | 6 rarity, 12 role, 21 family, 8 world toàn dự án; MVP 8 family/2 world/~16 form/20 wave; phạm vi cụ thể cần owner duyệt | `TODO` |
 | D09 | Hướng đề xuất | Free-only Gacha, Pity và đổi trực tiếp; roster MVP chưa đủ pool Epic/Legendary base → feature-gate hoặc bổ sung family sau duyệt, không thay rate bí mật | `TODO` |
-| **D10** | **CHỐT** | **UI sử dụng React Roblox + roblox-ts + Rojo + Charm** (cần kiểm tra version tương thích khi cài) | `TODO` |
+| **D10** | **CHỐT** | **UI sử dụng React Roblox + roblox-ts + Rojo + Charm** (phiên bản nền ghi ở mục D10) | Đã xác minh nền S1-B1 |
 | D11 | Cần chốt | Ngưỡng damage/cooldown/XP/shop/drop/skill ratio, form budget normalize đầu run, heal/utility coefficients (mới là baseline thử nghiệm) | `TODO` |
 | D12 | Cần chốt | Các cây form đầy đủ ngoài nhánh tham chiếu đầu tiên; cooldown các family khác là prototype | `TODO` |
 | D13 | Cần chốt | Meta recipe skip rarity, thời gian farm, drop rate, catalyst trial và offer fairness (cần test seeded) | `TODO` |
