@@ -1,4 +1,26 @@
-import { mountAppRoot } from "./ui";
+import { Players } from "@rbxts/services";
+import { Lifecycle } from "../shared/utils/Lifecycle";
+import { createAppRootController } from "./controllers/AppRootController";
+import { exampleController } from "./controllers/ExampleController";
 
-// Bootstrap only the UI root shell; game screens and Battle HUD are out of scope for S1-C2.
-mountAppRoot();
+const lifecycle = new Lifecycle([exampleController, createAppRootController()]);
+const localPlayer = Players.LocalPlayer;
+
+function shutdown() {
+  removing.Disconnect();
+  destroying.Disconnect();
+  lifecycle.shutdown();
+}
+
+const removing = Players.PlayerRemoving.Connect((player) => {
+  if (player === localPlayer) shutdown();
+});
+const destroying = script.Destroying.Connect(shutdown);
+
+try {
+  localPlayer.WaitForChild("PlayerGui");
+  lifecycle.start();
+} catch (failure) {
+  shutdown();
+  throw failure;
+}
