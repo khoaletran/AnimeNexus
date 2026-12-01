@@ -18,6 +18,14 @@ rojo build default.project.json -o NexusFoundation.rbxl
 
 Dùng `npm.cmd run format` để định dạng mã nền và `npm.cmd run format:check` để kiểm tra.
 
+### Unit test và kiểm tra PR
+
+Chạy `npm ci` một lần, rồi dùng `npm test` để build và chạy toàn bộ test Node trong `src/` và `tests/` có tên `*.test.mjs`. Với mã thuần như combat, networking, `ConfigValidator` và logic UI, đặt test theo quy ước này để runner tự tìm. Dùng `npm run test:unit` khi đã có output build hiện tại.
+
+Trên GitHub, mở thẻ **Checks** của PR và chọn **PR checks / verify**. Job chạy typecheck, lint, kiểm tra định dạng các file thay đổi theo `.prettierignore`, build và unit test. Mở bước đỏ để xem lỗi. Bước **Unit tests** liệt kê tên test và nguyên nhân lỗi. Có thể kiểm tra phạm vi định dạng tương tự bằng `npm run format:check -- --changed <base-commit-sha>` với các thay đổi đã commit.
+
+Playtest Roblox Studio là kiểm tra thủ công.
+
 ## Prototype cục bộ
 
 Mở `AnimeNexusPlaytest.rbxl` trong Roblox Studio và bấm **Play**. Đây là bản thử solo 10 wave. Di chuyển bằng WASD, cần analog hoặc cần cảm ứng. Shift/B để lướt. Từ wave 3, Q/X hoặc nút Khổng lồ để tung đòn. Hai đòn còn lại tự chọn mục tiêu trong tầm.
