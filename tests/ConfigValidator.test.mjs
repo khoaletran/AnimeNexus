@@ -95,6 +95,26 @@ test("the declared successors must match the directed edges", () => {
 	assert.deepEqual(validateConfig(catalog), [{ code: "EDGE_LIST_MISMATCH", id: "form_base", detail: "form_next" }]);
 });
 
+test("banner entries use the rarity of each family's declared base", () => {
+	const catalog = fixture();
+	catalog.forms[0].rarity = "Rare";
+	catalog.forms.reverse();
+	catalog.references.bannerGroup.push("group_test");
+	catalog.references.currency.push("currency_test");
+	const entry = { characterId: "fam_test", rarity: "Rare", weight: 1 };
+	catalog.banners.push({
+		id: "banner_test", groupId: "group_test", currencyId: "currency_test", type: "STANDARD",
+		singleCost: 1, multiCost: 1, pool: [entry], pity: { epic: 1, legendary: 1 },
+	});
+	assert.deepEqual(validateConfig(catalog), []);
+	entry.rarity = "Common";
+	assert.deepEqual(validateConfig(catalog), [{
+		code: "POOL_RARITY_MISMATCH", id: "banner_test", detail: "fam_test: expected Rare, got Common",
+	}]);
+	catalog.families[0].baseFormId = "form_missing";
+	assert.ok(validateConfig(catalog).every(issue => issue.code !== "POOL_RARITY_MISMATCH"));
+});
+
 test("world and banner references resolve in the required registry", () => {
 	const catalog = fixture();
 	Object.assign(catalog.references, {

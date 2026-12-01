@@ -18,7 +18,7 @@ export interface ConfigCatalog {
 
 export interface ConfigIssue {
 	readonly code: "DUPLICATE_ID" | "INVALID_REFERENCE" | "SKILL_SLOT_COUNT" | "CROSS_FAMILY"
-		| "EDGE_LIST_MISMATCH" | "CYCLE" | "UNREACHABLE";
+		| "EDGE_LIST_MISMATCH" | "CYCLE" | "UNREACHABLE" | "POOL_RARITY_MISMATCH";
 	readonly id: string;
 	readonly detail: string;
 }
@@ -104,12 +104,16 @@ export function validateConfig(catalog: ConfigCatalog): ConfigIssue[] {
 		}
 		active.delete(id);
 	}
+	const baseRarityByFamily = new Map<string, Rarity>();
 	for (const family of catalog.families) {
 		reference(family.id, "form", family.baseFormId);
 		const base = forms.get(family.baseFormId);
 		if (base === undefined) continue;
 		if (base.familyId !== family.id) report("CROSS_FAMILY", family.id, base.id);
-		else visit(base.id);
+		else {
+			baseRarityByFamily.set(family.id, base.rarity);
+			visit(base.id);
+		}
 	}
 	for (const form of catalog.forms) {
 		if (!visited.has(form.id)) report("UNREACHABLE", form.id, form.familyId);
@@ -128,7 +132,13 @@ export function validateConfig(catalog: ConfigCatalog): ConfigIssue[] {
 	for (const banner of catalog.banners) {
 		reference(banner.id, "bannerGroup", banner.groupId);
 		reference(banner.id, "currency", banner.currencyId);
-		for (const entry of banner.pool) reference(banner.id, "family", entry.characterId);
+		for (const entry of banner.pool) {
+			reference(banner.id, "family", entry.characterId);
+			const expected = baseRarityByFamily.get(entry.characterId);
+			if (expected !== undefined && entry.rarity !== expected) {
+				report("POOL_RARITY_MISMATCH", banner.id, `${entry.characterId}: expected ${expected}, got ${entry.rarity}`);
+			}
+		}
 	}
 	return issues;
 }

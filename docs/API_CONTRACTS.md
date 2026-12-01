@@ -30,6 +30,7 @@ Giá trị phần trăm dùng decimal. Ví dụ, bonus 30% ghi `0.30`, tăng 25 
 | `DUPLICATE_ID` | Mỗi ID định nghĩa chỉ xuất hiện một lần trong toàn catalog, kể cả các registry ngoài. Nhiều bản ghi có thể tham chiếu cùng một ID. Truyền danh sách định nghĩa vào validator trước khi chuyển thành map để giữ được bản ghi trùng. |
 | `INVALID_REFERENCE` | Mỗi tham chiếu bắt buộc, và mỗi tham chiếu tùy chọn khi có giá trị, phải tồn tại đúng loại. Ví dụ, một enemy ID dùng ở `bossWaves[].bossId` vẫn báo lỗi dù enemy đó tồn tại. |
 | `SKILL_SLOT_COUNT` | Độ dài `skillIds` khớp rarity. Passive có trường riêng. |
+| `POOL_RARITY_MISMATCH` | Với mỗi mục trong pool, `characterId` xác định family và `baseFormId` của family xác định form nền. Rarity của mục phải bằng rarity của form nền đó. Lỗi ghi ID banner, ID family, rarity kỳ vọng và rarity đã khai báo. |
 | `CROSS_FAMILY` | Base thuộc family khai báo nó. Hai đầu của mỗi cạnh thuộc cùng một family. |
 | `EDGE_LIST_MISMATCH` | Tập `nextFormIds` bằng tập đích từ các cạnh đi ra của form. Cấu hình cạnh giữ recipe và điều kiện chuyển dạng. |
 | `CYCLE` | Graph có hướng phải acyclic, kể cả các component tách khỏi base. Nhiều cạnh đi vào một form từ các nhánh khác nhau là hợp lệ. |
