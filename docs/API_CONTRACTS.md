@@ -49,3 +49,33 @@ Giá trị phần trăm dùng decimal. Ví dụ, bonus 30% ghi `0.30`, tăng 25 
 - `npm.cmd run typecheck` kiểm tra mã dự án ở chế độ strict.
 - `npm.cmd run test:contracts` chạy unit test với fixture tổng hợp bằng Node có hỗ trợ chạy TypeScript trực tiếp (đã thử trên Node 24.22.3).
 - `npm.cmd run build` biên dịch sang Luau. Trong cây Rojo, validator nằm tại `ReplicatedStorage.NexusShared.ConfigValidator`.
+
+## Networking · S1-A2 (P1-05)
+
+Server đăng ký hai remote chẩn đoán trong `ReplicatedStorage.IntentNetwork`. [Protocol.ts](../src/shared/networking/Protocol.ts) định nghĩa kiểu, schema và config dùng chung, được re-export tập trung qua [index.ts](../src/shared/networking/index.ts). `startPingServer()` trong [Server.ts](../src/shared/networking/Server.ts) trả về `{ folder, dispose }` để dọn connection và `IntentNetwork` một cách idempotent khi teardown. `connectPingClient()` trong [Client.ts](../src/shared/networking/Client.ts) trả về ba hàm sau.
+
+| API client | Remote và chiều truyền |
+|---|---|
+| `send(intent)` | Gửi RemoteEvent `PingEvent` tới server. `onReply(listener)` đăng ký nhận phản hồi trên cùng event và trả về connection để caller ngắt khi xong. Đăng ký listener trước khi gửi. |
+| `query(intent)` | Gọi `PingQuery.InvokeServer` và nhận `PingReply`. Chỉ coroutine gọi trên client chờ kết quả. Server chỉ phục vụ `OnServerInvoke`. |
+
+Mỗi lần gửi có đúng một đối số dạng `{ requestId: string, payload: { sequence: number } }`. ID dài 1–64 byte. Sequence là số nguyên hữu hạn trong khoảng đóng từ 0 đến 2 147 483 647. Mọi khóa ngoài schema đều bị từ chối. Server lấy danh tính từ `Player` do Roblox chuyển vào callback. Các intent gameplay ở mục 17.3 cần schema và handler riêng khi card nghiệp vụ triển khai.
+
+Kết quả thành công có dạng `{ ok: true, requestId, result: { sequence, serverTime } }`. `serverTime` là giây từ đồng hồ đơn điệu của server tại lần xử lý đầu tiên. Kết quả từ chối có dạng `{ ok: false, code, requestId? }`. Phản hồi trước khi xác thực xong envelope sẽ thiếu `requestId`. Với `PingEvent`, server bỏ phản hồi khi bị rate limit để hạn chế traffic chiều về. Client dùng event cần tự giới hạn thời gian chờ phản hồi.
+
+| Mã | Ý nghĩa |
+|---|---|
+| `INVALID_PAYLOAD` | Sai số đối số, khóa, kiểu, độ dài hoặc khoảng giá trị. |
+| `RATE_LIMITED` | Hết token trong bucket của người chơi hoặc bucket riêng của remote. Retry cũng tiêu token. |
+| `REQUEST_CONFLICT` | ID đang được giữ cho một route hoặc payload khác của cùng người chơi. |
+| `IN_PROGRESS` | Lần xử lý đầu chưa hoàn tất. Caller có thể thử lại cùng ID và payload. |
+| `REPLAY_CACHE_FULL` | Cache đã đầy và các bản ghi còn hiệu lực. Request mới chưa chạy handler. |
+| `HANDLER_ERROR` | Handler ném lỗi. Server lưu phản hồi lỗi cho lần thử lại cùng ID. |
+
+**Giới hạn và replay.** [IntentGate.ts](../src/shared/networking/IntentGate.ts) kiểm tra bucket tổng rồi bucket theo remote trước khi đọc payload. Baseline trong `networkConfig` là 16 token tổng, nạp 8/giây. Event có 8 token, nạp 4/giây. Query có 4 token, nạp 2/giây. Mỗi request tiêu một token ở mỗi bucket mà nó đi qua. Handler chỉ nhận payload đã dựng lại từ các trường hợp lệ.
+
+Server giữ chỗ theo cặp `(UserId, requestId)` trước khi gọi handler. Trong cửa sổ replay, request qua rate limit với cùng route và cùng giá trị payload nhận đúng kết quả đã lưu. Tối đa 256 bản ghi mỗi người. Bản ghi hoàn tất hết hạn sau 30 giây. Sau thời hạn đó, ID có thể được xử lý như request mới. `PlayerRemoving` giải phóng toàn bộ trạng thái người chơi. Phạm vi bảo đảm là phiên trên một server.
+
+**Log.** Mỗi lần từ chối được đếm theo người chơi, route và mã lỗi. Ở lần thứ 3 trong cửa sổ 10 giây, server ghi một cảnh báo chứa `UserId`, route, mã và số lần. Hệ thống chỉ ghi thống kê. Các ngưỡng, TTL và dung lượng cache đều nằm trong config.
+
+Chạy `node --test src/tests/network.test.mjs` để kiểm tra lõi trong Node. Trong Studio Play, dùng `connectPingClient()` để gửi hai lần cùng ID và sequence qua `query`; cả hai phải trả cùng `serverTime`. Đổi sequence trong cửa sổ replay phải trả `REQUEST_CONFLICT`. Dùng một ID mới với `send` để kiểm tra listener nhận ACK.
