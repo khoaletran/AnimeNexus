@@ -41,6 +41,10 @@ export interface PlayerRuntimeState {
   readonly characterId: string;
   readonly maxHp: number;
   hp: number;
+  shield: number;
+  armor: number;
+  alive: boolean;
+  contactIframeUntil: number;
   movementSpeed: number;
   readonly hurtboxRadius: number;
   moveIntent: Vec2XZ;
@@ -181,6 +185,7 @@ export interface PlayerCharacterService extends LifecycleComponent {
   readonly getPlayerState: (userId: number) => PlayerRuntimeState | undefined;
   readonly getActivePlayers: () => readonly PlayerRuntimeState[];
   readonly respawnPlayer: (userId: number) => void;
+  readonly syncPlayerHealthPresentation: (userId: number) => void;
 }
 
 export function createPlayerCharacterService(
@@ -233,6 +238,9 @@ export function createPlayerCharacterService(
     state.humanoid = prepared.humanoid;
     state.rootPart = prepared.rootPart;
     state.hp = state.maxHp;
+    state.shield = 0;
+    state.alive = true;
+    state.contactIframeUntil = 0;
     state.position = {
       x: prepared.rootPart.Position.X,
       y: prepared.rootPart.Position.Y,
@@ -300,6 +308,10 @@ export function createPlayerCharacterService(
       characterId: PLAYER_BASELINE_CONFIG.characterId,
       maxHp: PLAYER_BASELINE_CONFIG.maxHp,
       hp: PLAYER_BASELINE_CONFIG.maxHp,
+      shield: 0,
+      armor: 0,
+      alive: true,
+      contactIframeUntil: 0,
       movementSpeed: PLAYER_BASELINE_CONFIG.movementSpeed,
       hurtboxRadius: PLAYER_BASELINE_CONFIG.hurtboxRadius,
       moveIntent: { x: 0, z: 0 },
@@ -319,6 +331,8 @@ export function createPlayerCharacterService(
         state.character = undefined;
         state.humanoid = undefined;
         state.rootPart = undefined;
+        state.alive = false;
+        state.contactIframeUntil = 0;
         state.moveIntent = { x: 0, z: 0 };
         registry.setLifeState(state.entityId, "Dead");
       }),
@@ -374,7 +388,13 @@ export function createPlayerCharacterService(
           for (const [, state] of states) {
             const humanoid = state.humanoid;
             const rootPart = state.rootPart;
-            if (!humanoid || !rootPart || rootPart.Parent === undefined || state.hp <= 0) {
+            if (
+              !humanoid ||
+              !rootPart ||
+              rootPart.Parent === undefined ||
+              !state.alive ||
+              state.hp <= 0
+            ) {
               continue;
             }
 
@@ -427,8 +447,17 @@ export function createPlayerCharacterService(
       const state = states.get(userId);
       if (!player || !state) return;
       state.hp = state.maxHp;
+      state.shield = 0;
+      state.alive = true;
+      state.contactIframeUntil = 0;
       state.moveIntent = { x: 0, z: 0 };
       spawnWithPresentation(player, state);
+    },
+    syncPlayerHealthPresentation: (userId: number) => {
+      const state = states.get(userId);
+      if (!state || !state.humanoid || state.humanoid.Parent === undefined) return;
+      state.humanoid.MaxHealth = state.maxHp;
+      state.humanoid.Health = math.max(0, math.min(state.maxHp, state.hp));
     },
   };
 }
