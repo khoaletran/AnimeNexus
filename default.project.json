@@ -1,0 +1,27 @@
+{
+  "name": "AnimeNexus",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "rbxts_include": { "$path": "include", "node_modules": { "$className": "Folder", "@rbxts": { "$path": "node_modules/@rbxts" } } },
+      "NexusShared": {
+        "$path": "out/game/shared",
+        "Contracts": { "$path": "out/src/shared" }
+      }
+    },
+    "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
+      "NexusServer": { "$path": "out/game/server" }
+    },
+    "StarterPlayer": {
+      "$properties": { "LoadCharacterAppearance": false },
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$ignoreUnknownInstances": true,
+        "NexusClient": { "$path": "out/game/client" }
+      }
+    },
+    "Workspace": { "$ignoreUnknownInstances": true }
+  }
+}
