@@ -1,6 +1,8 @@
 # Shared contracts · S1-A1 (P1-04)
 
-**Trạng thái: chờ Lead duyệt trước khi card khác sử dụng.** Nguồn định nghĩa là [shared types](../src/shared/types/index.ts) và [ConfigValidator](../src/shared/ConfigValidator.ts). Các trường bám theo mục 3.4.7 và 8.3 của `agent.md`. Snapshot của run dùng cùng ý nghĩa với mục 17.2.
+**S1-A1 (P1-04) — DONE.** Ngày 2026-12-01, Lead đã duyệt contract tại commit `50f196b` trên nhánh `feature/contracts`. Các card phụ thuộc có thể sử dụng phiên bản này.
+
+Nguồn định nghĩa là [shared types](../src/shared/types/index.ts) và [ConfigValidator](../src/shared/ConfigValidator.ts). Các trường bám theo mục 3.4.7 và 8.3 của `agent.md`. Snapshot của run dùng cùng ý nghĩa với mục 17.2.
 
 ## Kiểu dùng chung
 
@@ -36,7 +38,7 @@ Giá trị phần trăm dùng decimal. Ví dụ, bonus 30% ghi `0.30`, tăng 25 
 | `CYCLE` | Graph có hướng phải acyclic, kể cả các component tách khỏi base. Nhiều cạnh đi vào một form từ các nhánh khác nhau là hợp lệ. |
 | `UNREACHABLE` | Từ `baseFormId` đã khai báo phải đi tới được mọi form của family theo chiều cạnh. Family chỉ có base là hợp lệ. |
 
-### Quy ước cần Lead duyệt
+### Quy ước đã duyệt
 
 - `ConfigCatalog.families` chứa các cặp `{ id, baseFormId }`. Base được chỉ định tường minh vì family có thể bắt đầu ở nhiều rarity và ID trung lập không mang nghĩa nghiệp vụ.
 - `forms`, `edges`, `worlds` và `banners` chứa các config có kiểu tương ứng. `references` nhận mảng ID theo từng registry ngoài. Registry chưa có nội dung dùng mảng rỗng. Các khóa là `skill`, `passive`, `model`, `recipe`, `stat`, `item`, `trial`, `enemy`, `modifier`, `hazard`, `boss`, `rewardTable`, `waveProfile`, `bannerGroup` và `currency`.
