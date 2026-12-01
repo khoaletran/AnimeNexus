@@ -1,0 +1,51 @@
+# Shared contracts · S1-A1 (P1-04)
+
+**S1-A1 (P1-04) — DONE.** Ngày 2026-12-01, Lead đã duyệt contract tại commit `50f196b` trên nhánh `feature/contracts`. Các card phụ thuộc có thể sử dụng phiên bản này.
+
+Nguồn định nghĩa là [shared types](../src/shared/types/index.ts) và [ConfigValidator](../src/shared/ConfigValidator.ts). Các trường bám theo mục 3.4.7 và 8.3 của `agent.md`. Snapshot của run dùng cùng ý nghĩa với mục 17.2.
+
+## Kiểu dùng chung
+
+| Kiểu | Trường và ý nghĩa |
+|---|---|
+| `Rarity` | Một trong sáu giá trị ở bảng slot bên dưới. Rarity xác định số slot của form. |
+| `Role` | `Fighter`, `Assassin`, `Marksman`, `Mage`, `Tank`, `Guardian`, `Healer`, `Buffer`, `Debuffer`, `Economist`, `Summoner`, `Controller`. |
+| `CharacterFormConfig` | `id`, `familyId`, `rarity`, một `primaryRole` và tối đa một `secondaryRole`. `skillIds` theo thứ tự slot. `passiveId` và `modelId` trỏ tới registry tương ứng. `nextFormIds` liệt kê các đích trực tiếp. `maxLevel` và `powerBudget` là baseline của form. |
+| `EvolutionRequirement` | `statId` xác định chỉ số và đơn vị của `minimum`. Ngưỡng đạt khi giá trị lớn hơn hoặc bằng `minimum`. `source` chỉ nhận `RUN_BUILD`, tức bonus build cá nhân hợp lệ trong run theo mục 3.4.4. |
+| `EvolutionEdgeConfig` | `id` định danh cạnh có hướng từ `fromFormId` tới `toFormId`. `unlockRecipeId` tham chiếu recipe mở khóa meta. `minRunLevel`, toàn bộ `requirements` và các điều kiện tùy chọn `catalystItemId`, `trialId` mô tả điều kiện trong run. |
+| `RunEvolutionState` | `familyId`, `currentFormId`, snapshot quyền `unlockedFormIdsSnapshot` lấy lúc bắt đầu trận, mục tiêu tùy chọn `trackedFormId`, lịch sử form theo thứ tự `path` và phiên bản trạng thái `revision`. Path bắt đầu từ base và kết thúc ở form hiện tại. Chọn mục tiêu chỉ đổi tracking. Đây là kiểu trạng thái để service quản lý, nằm ngoài đầu vào validator config. |
+| `WorldConfig` | `id`, `name`, `theme`, kích thước arena `arenaSize`, danh sách ID `enemyPool`, `eliteModifiers`, `environmentalHazards`, lịch boss `bossWaves[{wave, bossId}]`, gợi ý `recommendedRoles`, `rewardTableId` và `waveProfileId`. |
+| `GachaBanner` | `id`, `groupId` cho carryover pity, `type` thuộc `STANDARD / WORLD / FEATURED`, `currencyId`, giá `singleCost` và `multiCost`, mốc thời gian tùy chọn `startsAt` và `endsAt`. Mỗi mục trong `pool` có `characterId`, `rarity` và trọng số tương đối `weight`. `pity.epic` và `pity.legendary` là mốc lượt quay. |
+
+Giá trị phần trăm dùng decimal. Ví dụ, bonus 30% ghi `0.30`, tăng 25 điểm phần trăm ghi `0.25`, armor cộng 40 ghi `40`. Đơn vị thuộc về định nghĩa stat. Các giá trị cấu hình là baseline. Ticket này chỉ ấn định số slot theo bảng ở mục 3.1.
+
+| Rarity | Common | Rare | Epic | Legendary | Mythic | Secret |
+|---|---:|---:|---:|---:|---:|---:|
+| Số phần tử của `skillIds` | 3 | 3 | 4 | 4 | 5 | 5 |
+
+## Invariant của ConfigValidator
+
+`validateConfig(catalog: ConfigCatalog): ConfigIssue[]` nhận catalog đã có đúng cấu trúc TypeScript. Kết quả rỗng nghĩa là tất cả invariant dưới đây đạt. Mỗi lỗi gồm `code`, `id` của bản ghi và `detail` để định vị tham chiếu hoặc giá trị. Caller có thể dựa vào `code` để xử lý lỗi.
+
+| Mã lỗi | Invariant |
+|---|---|
+| `DUPLICATE_ID` | Mỗi ID định nghĩa chỉ xuất hiện một lần trong toàn catalog, kể cả các registry ngoài. Nhiều bản ghi có thể tham chiếu cùng một ID. Truyền danh sách định nghĩa vào validator trước khi chuyển thành map để giữ được bản ghi trùng. |
+| `INVALID_REFERENCE` | Mỗi tham chiếu bắt buộc, và mỗi tham chiếu tùy chọn khi có giá trị, phải tồn tại đúng loại. Ví dụ, một enemy ID dùng ở `bossWaves[].bossId` vẫn báo lỗi dù enemy đó tồn tại. |
+| `SKILL_SLOT_COUNT` | Độ dài `skillIds` khớp rarity. Passive có trường riêng. |
+| `POOL_RARITY_MISMATCH` | Với mỗi mục trong pool, `characterId` xác định family và `baseFormId` của family xác định form nền. Rarity của mục phải bằng rarity của form nền đó. Lỗi ghi ID banner, ID family, rarity kỳ vọng và rarity đã khai báo. |
+| `CROSS_FAMILY` | Base thuộc family khai báo nó. Hai đầu của mỗi cạnh thuộc cùng một family. |
+| `EDGE_LIST_MISMATCH` | Tập `nextFormIds` bằng tập đích từ các cạnh đi ra của form. Cấu hình cạnh giữ recipe và điều kiện chuyển dạng. |
+| `CYCLE` | Graph có hướng phải acyclic, kể cả các component tách khỏi base. Nhiều cạnh đi vào một form từ các nhánh khác nhau là hợp lệ. |
+| `UNREACHABLE` | Từ `baseFormId` đã khai báo phải đi tới được mọi form của family theo chiều cạnh. Family chỉ có base là hợp lệ. |
+
+### Quy ước đã duyệt
+
+- `ConfigCatalog.families` chứa các cặp `{ id, baseFormId }`. Base được chỉ định tường minh vì family có thể bắt đầu ở nhiều rarity và ID trung lập không mang nghĩa nghiệp vụ.
+- `forms`, `edges`, `worlds` và `banners` chứa các config có kiểu tương ứng. `references` nhận mảng ID theo từng registry ngoài. Registry chưa có nội dung dùng mảng rỗng. Các khóa là `skill`, `passive`, `model`, `recipe`, `stat`, `item`, `trial`, `enemy`, `modifier`, `hazard`, `boss`, `rewardTable`, `waveProfile`, `bannerGroup` và `currency`.
+- `GachaBanner.pool[].characterId` tham chiếu family. Quy ước này giữ tên trường của mục 8.3 và phù hợp với kết quả quay mở family nền ở mục 4.4. `weight` là trọng số trong rarity. Tỷ lệ quay, tính pity, eligibility và tiêu catalyst thuộc các card nghiệp vụ sau.
+
+## Kiểm tra
+
+- `npm.cmd run typecheck` kiểm tra mã dự án ở chế độ strict.
+- `npm.cmd run test:contracts` chạy unit test với fixture tổng hợp bằng Node có hỗ trợ chạy TypeScript trực tiếp (đã thử trên Node 24.22.3).
+- `npm.cmd run build` biên dịch sang Luau. Trong cây Rojo, validator nằm tại `ReplicatedStorage.NexusShared.ConfigValidator`.

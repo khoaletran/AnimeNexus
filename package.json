@@ -12,7 +12,8 @@
     "test": "npm run build && node --test src/tests/*.test.mjs",
     "build:prototype": "rbxtsc -p prototype.tsconfig.json --rojo prototype.project.json",
     "watch:prototype": "npm run build:prototype -- --watch",
-    "place": "npm run build:prototype && node tools/build-place.mjs"
+    "place": "npm run build:prototype && node tools/build-place.mjs",
+    "test:contracts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/ConfigValidator.test.mjs"
   },
   "devDependencies": {
     "@rbxts/compiler-types": "3.0.0-types.0",
