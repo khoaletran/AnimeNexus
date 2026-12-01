@@ -1,0 +1,10 @@
+{
+  "name": "NexusCleanupCheck",
+  "tree": {
+    "$className": "DataModel",
+    "ServerStorage": {
+      "Cleanup": { "$path": "../out/foundation/shared/Cleanup.luau" },
+      "CleanupSpec": { "$path": "Cleanup.studio.luau" }
+    }
+  }
+}
