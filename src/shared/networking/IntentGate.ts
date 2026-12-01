@@ -6,8 +6,9 @@ interface Bucket {
 }
 
 function charge(bucket: Bucket, limit: BucketLimit, now: number): boolean {
-  const refilled = bucket.tokens + (now - bucket.updatedAt) * limit.refillPerSecond;
-  bucket.updatedAt = now;
+  const elapsed = now > bucket.updatedAt ? now - bucket.updatedAt : 0;
+  const refilled = bucket.tokens + elapsed * limit.refillPerSecond;
+  if (now > bucket.updatedAt) bucket.updatedAt = now;
   bucket.tokens = refilled > limit.capacity ? limit.capacity : refilled;
   if (bucket.tokens < 1) return false;
   bucket.tokens -= 1;

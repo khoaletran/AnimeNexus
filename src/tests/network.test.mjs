@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { createIntentGate } from "../shared/networking/IntentGate.ts";
 import { networkConfig, readPing } from "../shared/networking/Protocol.ts";
+
+const root = new URL("../../", import.meta.url);
 
 const wire = {
   recordWithKeys(value, first, second) {
@@ -158,4 +161,31 @@ test("anomaly logs aggregate by player, route and reason, once per threshold win
   fixture.send({});
   fixture.send({});
   assert.equal(fixture.logs.length, 2);
+});
+
+test("non-monotonic clock never drains bucket tokens", () => {
+  const fixture = setup({
+    player: { capacity: 2, refillPerSecond: 1 },
+    routes: { ...networkConfig.routes, PingQuery: { capacity: 2, refillPerSecond: 1 } },
+  });
+  assert.ok(fixture.send(intent("id-1", 1)).ok);
+  fixture.advance(-5);
+  assert.ok(fixture.send(intent("id-2", 2)).ok);
+  assert.equal(fixture.send(intent("id-3", 3)).code, "RATE_LIMITED");
+});
+
+test("roblox-ts compiled Luau outputs exist for S1-A2 networking", () => {
+  const expectedOutputs = [
+    "out/foundation/shared/networking/init.luau",
+    "out/foundation/shared/networking/Protocol.luau",
+    "out/foundation/shared/networking/IntentGate.luau",
+    "out/foundation/shared/networking/Server.luau",
+    "out/foundation/shared/networking/Client.luau",
+    "out/foundation/shared/networking/Receive.luau",
+    "out/foundation/server/Network.server.luau",
+  ];
+
+  for (const relPath of expectedOutputs) {
+    assert.ok(existsSync(new URL(relPath, root)), `Missing compiled output: ${relPath}`);
+  }
 });

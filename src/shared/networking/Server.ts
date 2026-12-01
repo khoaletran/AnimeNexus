@@ -25,7 +25,12 @@ const wire: WireTypes = {
   isNumber: (value): value is number => typeIs(value, "number"),
 };
 
-export function startPingServer() {
+export interface PingServerHandle {
+  readonly folder: Folder;
+  readonly dispose: () => void;
+}
+
+export function startPingServer(): PingServerHandle {
   assert(!ReplicatedStorage.FindFirstChild(networkFolder), "Intent network already registered");
   const ping = (_userId: number, request: PingIntent) => ({
     sequence: request.payload.sequence,
@@ -45,7 +50,7 @@ export function startPingServer() {
   folder.Name = networkFolder;
   const event = new Instance("RemoteEvent") as RemoteEvent<(reply: PingReply) => void>;
   event.Name = pingEventName;
-  event.OnServerEvent.Connect(
+  const eventConnection = event.OnServerEvent.Connect(
     receive((player, raw, count) => {
       const reply = gate.dispatch(player.UserId, pingEventName, raw, count);
       if (reply.ok || reply.code !== "RATE_LIMITED") event.FireClient(player, reply);
@@ -59,6 +64,19 @@ export function startPingServer() {
     gate.dispatch(player.UserId, pingQueryName, raw, count),
   );
   query.Parent = folder;
-  Players.PlayerRemoving.Connect((player) => gate.forget(player.UserId));
+  const removingConnection = Players.PlayerRemoving.Connect((player) => gate.forget(player.UserId));
   folder.Parent = ReplicatedStorage;
+
+  let disposed = false;
+  return {
+    folder,
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      eventConnection.Disconnect();
+      removingConnection.Disconnect();
+      query.OnServerInvoke = () => ({ ok: false, code: "HANDLER_ERROR" });
+      if (folder.Parent !== undefined) folder.Destroy();
+    },
+  };
 }

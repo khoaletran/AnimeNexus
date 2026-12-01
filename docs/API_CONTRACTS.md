@@ -52,7 +52,7 @@ Giá trị phần trăm dùng decimal. Ví dụ, bonus 30% ghi `0.30`, tăng 25 
 
 ## Networking · S1-A2 (P1-05)
 
-Server đăng ký hai remote chẩn đoán trong `ReplicatedStorage.IntentNetwork`. [Protocol.ts](../src/shared/networking/Protocol.ts) định nghĩa kiểu, schema và config dùng chung. `connectPingClient()` trong [Client.ts](../src/shared/networking/Client.ts) trả về ba hàm sau.
+Server đăng ký hai remote chẩn đoán trong `ReplicatedStorage.IntentNetwork`. [Protocol.ts](../src/shared/networking/Protocol.ts) định nghĩa kiểu, schema và config dùng chung, được re-export tập trung qua [index.ts](../src/shared/networking/index.ts). `startPingServer()` trong [Server.ts](../src/shared/networking/Server.ts) trả về `{ folder, dispose }` để dọn connection và `IntentNetwork` một cách idempotent khi teardown. `connectPingClient()` trong [Client.ts](../src/shared/networking/Client.ts) trả về ba hàm sau.
 
 | API client | Remote và chiều truyền |
 |---|---|
